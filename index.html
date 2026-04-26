@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crystal Wings Aviary</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Poppins&display=swap" rel="stylesheet">
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  background: #f5f6fb;
+}
+
+header {
+  background: linear-gradient(135deg, #6a1b9a, #1e88e5);
+  color: white;
+  text-align: center;
+  padding: 60px 20px;
+}
+
+header h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.8rem;
+  margin: 0;
+}
+
+nav {
+  background: #111;
+  padding: 12px;
+  text-align: center;
+  position: sticky;
+  top: 0;
+}
+
+nav a, nav button {
+  color: white;
+  margin: 0 10px;
+  text-decoration: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+section {
+  max-width: 1100px;
+  margin: auto;
+  padding: 40px 20px;
+}
+
+h2 {
+  font-family: 'Playfair Display', serif;
+  color: #4a148c;
+}
+
+.controls {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+input, select {
+  padding: 10px;
+  flex: 1;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+}
+
+.card {
+  background: white;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+  position: relative;
+}
+
+.card img {
+  width: 100%;
+  height: 170px;
+  object-fit: cover;
+}
+
+.badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: red;
+  color: white;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.card-content {
+  padding: 15px;
+}
+
+button {
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.apply {
+  background: linear-gradient(135deg, #6a1b9a, #1e88e5);
+  color: white;
+  width: 100%;
+  margin-top: 5px;
+}
+
+.admin {
+  background: orange;
+  color: white;
+  width: 100%;
+  margin-top: 5px;
+}
+
+footer {
+  background: #111;
+  color: white;
+  text-align: center;
+  padding: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Crystal Wings Aviary</h1>
+  <p>Elegant care. Loving homes. Beautiful birds.</p>
+</header>
+
+<nav>
+  <a href="#birds">Birds</a>
+  <a href="#products">Products</a>
+  <a href="#care">Care</a>
+  <a href="#about">About</a>
+  <button onclick="toggleAdmin()">Admin Mode</button>
+</nav>
+
+<section id="birds">
+  <h2>Available Birds</h2>
+
+  <div class="controls">
+    <input id="search" placeholder="Search birds...">
+    <select id="filter">
+      <option value="all">All Types</option>
+      <option value="Budgie">Budgie</option>
+      <option value="Cockatiel">Cockatiel</option>
+    </select>
+    <select id="showAdopted">
+      <option value="show">Show Adopted</option>
+      <option value="hide">Hide Adopted</option>
+    </select>
+  </div>
+
+  <div class="grid" id="birdContainer"></div>
+</section>
+
+<section id="products">
+  <h2>Products</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="card-content">
+        <h3>Bird Cage</h3>
+        <p>Spacious & safe design</p>
+        <strong>$80</strong>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-content">
+        <h3>Food Pack</h3>
+        <p>Nutritious daily mix</p>
+        <strong>$20</strong>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="care">
+  <h2>Health & Care</h2>
+  <p>
+    Birds require daily care including fresh water, proper diet, clean cages, and social interaction.
+    Mental stimulation is essential for happiness and health.
+  </p>
+</section>
+
+<section id="about">
+  <h2>About Crystal Wings Aviary</h2>
+  <p>
+    We are a small ethical aviary focused on responsible bird care and rehoming.
+    Every bird is treated with respect and care until they find the right home.
+  </p>
+</section>
+
+<footer>
+  Crystal Wings Aviary © 2026
+</footer>
+
+<script>
+// 🐦 EDIT YOUR BIRDS HERE
+let birds = JSON.parse(localStorage.getItem("birds")) || [
+  {
+    name: "Sky",
+    type: "Budgie",
+    age: "8 months",
+    personality: "Energetic and curious",
+    fee: "$40",
+    adopted: false,
+    image: "https://images.unsplash.com/photo-1522926193341-e9ffd686c60f"
+  },
+  {
+    name: "Luna",
+    type: "Cockatiel",
+    age: "1 year",
+    personality: "Calm and friendly",
+    fee: "$60",
+    adopted: true,
+    image: "https://images.unsplash.com/photo-1552728089-57bdde30beb3"
+  }
+];
+
+let adminMode = false;
+const container = document.getElementById("birdContainer");
+
+function save() {
+  localStorage.setItem("birds", JSON.stringify(birds));
+}
+
+function render() {
+  container.innerHTML = "";
+
+  const search = document.getElementById("search").value.toLowerCase();
+  const filter = document.getElementById("filter").value;
+  const showAdopted = document.getElementById("showAdopted").value;
+
+  birds.forEach((b, i) => {
+
+    if (
+      (!b.name.toLowerCase().includes(search)) ||
+      (filter !== "all" && b.type !== filter) ||
+      (showAdopted === "hide" && b.adopted)
+    ) return;
+
+    const card = document.createElement("div");
+    card.className = "card";
+
+    card.innerHTML = `
+      ${b.adopted ? '<div class="badge">Adopted</div>' : ''}
+      <img src="${b.image}">
+      <div class="card-content">
+        <h3>${b.name}</h3>
+        <p>${b.type} • ${b.age}</p>
+        <p>${b.personality}</p>
+        <strong>${b.fee}</strong>
+
+        ${!b.adopted ? `<button class="apply">Apply</button>` : ''}
+
+        ${adminMode ? `
+          <button class="admin" onclick="toggleAdopted(${i})">
+            ${b.adopted ? 'Mark Available' : 'Mark Adopted'}
+          </button>
+        ` : ''}
+      </div>
+    `;
+
+    container.appendChild(card);
+  });
+}
+
+function toggleAdopted(i) {
+  birds[i].adopted = !birds[i].adopted;
+  save();
+  render();
+}
+
+function toggleAdmin() {
+  adminMode = !adminMode;
+  render();
+}
+
+// filters
+document.getElementById("search").addEventListener("input", render);
+document.getElementById("filter").addEventListener("change", render);
+document.getElementById("showAdopted").addEventListener("change", render);
+
+render();
+</script>
+
+</body>
+</html>
